@@ -3,9 +3,9 @@ package cmd
 import (
 	"fmt"
 
+	"github.com/Abhishekkkk-15/env-keeper/internal/git"
+	"github.com/Abhishekkkk-15/env-keeper/internal/storage"
 	"github.com/spf13/cobra"
-	"github.com/user/env-keeper/internal/git"
-	"github.com/user/env-keeper/internal/storage"
 )
 
 var syncCmd = &cobra.Command{

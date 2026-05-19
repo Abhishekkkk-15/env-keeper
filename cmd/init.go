@@ -4,9 +4,9 @@ import (
 	"encoding/base64"
 	"fmt"
 
+	"github.com/Abhishekkkk-15/env-keeper/internal/crypto"
+	"github.com/Abhishekkkk-15/env-keeper/internal/storage"
 	"github.com/spf13/cobra"
-	"github.com/user/env-keeper/internal/crypto"
-	"github.com/user/env-keeper/internal/storage"
 )
 
 var initCmd = &cobra.Command{
@@ -19,11 +19,11 @@ var initCmd = &cobra.Command{
 		}
 
 		store.Salt = base64.StdEncoding.EncodeToString(salt)
-		
+
 		// Create default workspace and environment
 		defaultWS := "default"
 		defaultEnv := "dev"
-		
+
 		store.CurrentWorkspace = defaultWS
 		store.Workspaces = map[string]*storage.Workspace{
 			defaultWS: {

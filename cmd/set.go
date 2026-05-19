@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/Abhishekkkk-15/env-keeper/internal/crypto"
 	"github.com/spf13/cobra"
-	"github.com/user/env-keeper/internal/crypto"
 )
 
 var setPlaintext bool

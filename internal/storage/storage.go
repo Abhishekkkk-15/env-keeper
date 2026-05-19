@@ -14,7 +14,7 @@ type Env struct {
 }
 
 type Workspace struct {
-	CurrentEnv string         `json:"current_env"`
+	CurrentEnv string          `json:"current_env"`
 	Envs       map[string]*Env `json:"envs"`
 }
 

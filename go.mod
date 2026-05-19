@@ -1,4 +1,4 @@
-module github.com/user/env-keeper
+module github.com/Abhishekkkk-15/env-keeper
 
 go 1.26.2
 

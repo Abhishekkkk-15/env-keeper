@@ -3,8 +3,8 @@ package cmd
 import (
 	"fmt"
 
+	"github.com/Abhishekkkk-15/env-keeper/internal/keyring"
 	"github.com/spf13/cobra"
-	"github.com/user/env-keeper/internal/keyring"
 )
 
 var logoutCmd = &cobra.Command{
