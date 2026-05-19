@@ -92,3 +92,7 @@ func GetDefaultPath() string {
 	home, _ := os.UserHomeDir()
 	return filepath.Join(home, ".env-keeper", "store.json")
 }
+
+func (s *Store) GetDir() string {
+	return filepath.Dir(s.filePath)
+}
