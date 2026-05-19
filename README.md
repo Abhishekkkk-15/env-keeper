@@ -76,19 +76,38 @@ env-keeper env use prod
 ```
 
 ### Managing Variables
+By default, variables are encrypted using the derived master key. However, you can store keys in plaintext (no password required) using the `--plaintext` or `-p` flag.
+
 ```bash
-# Set variables (accepts multiple KEY=VALUE inputs)
+# Set encrypted variables (accepts multiple KEY=VALUE inputs)
 env-keeper set API_KEY=secret_1234 DATABASE_URL=postgres://localhost:5432
 
-# List all stored variable keys in the active context
+# Set plaintext variables (no master password required to access)
+env-keeper set PUBLIC_URL=https://api.example.com --plaintext
+
+# List all stored variable keys in the active context (marks plaintext variables)
 env-keeper ls
 
-# Decrypt and print a specific variable
+# Decrypt/read a specific variable (prompts for password if encrypted, prints instantly if plaintext)
 env-keeper get API_KEY
+env-keeper get PUBLIC_URL
+
+# Remove/delete an environment variable
+env-keeper rm API_KEY
+```
+
+### OS Keyring Integration
+To make the tool seamless to use, the CLI integrates with native OS credential stores (Windows Credential Manager, macOS Keychain, and Linux Secret Service).
+- On first interactive password prompt, you will be asked if you want to save the password securely.
+- Subsequent calls will retrieve the key automatically.
+- Pass `--no-keyring` as a global flag to temporarily bypass keyring lookup.
+- Run `env-keeper logout` to remove the password from your system keyring:
+```bash
+env-keeper logout
 ```
 
 ### Shell Integration
-Inject variables from your active environment directly into the current terminal session:
+Inject variables from your active environment directly into the current terminal session (plaintext keys are exported immediately; encrypted keys will prompt for your master password if not cached in the keyring):
 ```bash
 # For Bash/Zsh:
 eval $(env-keeper shell)

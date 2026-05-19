@@ -9,7 +9,8 @@ import (
 )
 
 type Env struct {
-	Variables map[string]string `json:"variables"`
+	Variables map[string]string `json:"variables"` // Encrypted
+	Plaintext map[string]string `json:"plaintext"` // Non-encrypted/no-password
 }
 
 type Workspace struct {
@@ -85,6 +86,14 @@ func (s *Store) GetCurrentEnv() (*Env, string, error) {
 	if !ok {
 		return nil, "", fmt.Errorf("environment %s not found in workspace %s", ws.CurrentEnv, wsName)
 	}
+
+	if env.Variables == nil {
+		env.Variables = make(map[string]string)
+	}
+	if env.Plaintext == nil {
+		env.Plaintext = make(map[string]string)
+	}
+
 	return env, ws.CurrentEnv, nil
 }
 

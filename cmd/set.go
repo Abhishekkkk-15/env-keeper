@@ -9,26 +9,31 @@ import (
 	"github.com/user/env-keeper/internal/crypto"
 )
 
+var setPlaintext bool
+
 var setCmd = &cobra.Command{
 	Use:   "set [KEY=VALUE]",
 	Short: "Set an environment variable",
 	Args:  cobra.MinimumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		password, err := getMasterPassword()
-		if err != nil {
-			return err
-		}
-
-		salt, err := base64.StdEncoding.DecodeString(store.Salt)
-		if err != nil {
-			return err
-		}
-
-		key := crypto.DeriveKey(password, salt)
-
 		env, _, err := store.GetCurrentEnv()
 		if err != nil {
 			return err
+		}
+
+		var key []byte
+		if !setPlaintext {
+			password, err := getMasterPassword()
+			if err != nil {
+				return err
+			}
+
+			salt, err := base64.StdEncoding.DecodeString(store.Salt)
+			if err != nil {
+				return err
+			}
+
+			key = crypto.DeriveKey(password, salt)
 		}
 
 		for _, arg := range args {
@@ -38,12 +43,17 @@ var setCmd = &cobra.Command{
 			}
 			k, v := parts[0], parts[1]
 
-			encrypted, err := crypto.Encrypt(v, key)
-			if err != nil {
-				return err
+			if setPlaintext {
+				env.Plaintext[k] = v
+				delete(env.Variables, k) // Ensure it's not in encrypted map
+			} else {
+				encrypted, err := crypto.Encrypt(v, key)
+				if err != nil {
+					return err
+				}
+				env.Variables[k] = encrypted
+				delete(env.Plaintext, k) // Ensure it's not in plaintext map
 			}
-
-			env.Variables[k] = encrypted
 		}
 
 		return store.Save()
@@ -51,5 +61,6 @@ var setCmd = &cobra.Command{
 }
 
 func init() {
+	setCmd.Flags().BoolVarP(&setPlaintext, "plaintext", "p", false, "store the variable in plaintext (no password required)")
 	rootCmd.AddCommand(setCmd)
 }

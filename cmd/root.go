@@ -5,12 +5,14 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
+	"github.com/user/env-keeper/internal/keyring"
 	"github.com/user/env-keeper/internal/storage"
 )
 
 var (
-	cfgFile string
-	store   *storage.Store
+	cfgFile   string
+	noKeyring bool
+	store     *storage.Store
 )
 
 var rootCmd = &cobra.Command{
@@ -29,6 +31,7 @@ func Execute() {
 func init() {
 	cobra.OnInitialize(initStore)
 	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.env-keeper/store.json)")
+	rootCmd.PersistentFlags().BoolVar(&noKeyring, "no-keyring", false, "disable OS keyring integration")
 }
 
 func initStore() {
@@ -46,16 +49,41 @@ func initStore() {
 }
 
 func getMasterPassword() (string, error) {
+	// 1. Try environment variable
 	pass := os.Getenv("ENV_KEEPER_PASSWORD")
 	if pass != "" {
 		return pass, nil
 	}
 
+	// 2. Try OS Keyring
+	if !noKeyring {
+		keyringPass, err := keyring.GetPassword()
+		if err == nil && keyringPass != "" {
+			return keyringPass, nil
+		}
+	}
+
+	// 3. Prompt user
 	fmt.Print("Enter master password: ")
 	var password string
 	fmt.Scanln(&password)
 	if password == "" {
 		return "", fmt.Errorf("master password is required")
 	}
+
+	// 4. Offer to save to OS Keyring
+	if !noKeyring {
+		fmt.Print("Save master password to system keyring? [y/N]: ")
+		var answer string
+		fmt.Scanln(&answer)
+		if answer == "y" || answer == "Y" {
+			if err := keyring.SavePassword(password); err != nil {
+				fmt.Printf("Warning: failed to save to keyring: %v\n", err)
+			} else {
+				fmt.Println("Saved master password to system keyring.")
+			}
+		}
+	}
+
 	return password, nil
 }

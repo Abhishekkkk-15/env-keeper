@@ -15,6 +15,23 @@ var getCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		k := args[0]
 
+		env, _, err := store.GetCurrentEnv()
+		if err != nil {
+			return err
+		}
+
+		// 1. Check plaintext map first
+		if val, ok := env.Plaintext[k]; ok {
+			fmt.Println(val)
+			return nil
+		}
+
+		// 2. Check encrypted map
+		encrypted, ok := env.Variables[k]
+		if !ok {
+			return fmt.Errorf("variable %s not found", k)
+		}
+
 		password, err := getMasterPassword()
 		if err != nil {
 			return err
@@ -26,16 +43,6 @@ var getCmd = &cobra.Command{
 		}
 
 		key := crypto.DeriveKey(password, salt)
-
-		env, _, err := store.GetCurrentEnv()
-		if err != nil {
-			return err
-		}
-
-		encrypted, ok := env.Variables[k]
-		if !ok {
-			return fmt.Errorf("variable %s not found", k)
-		}
 
 		decrypted, err := crypto.Decrypt(encrypted, key)
 		if err != nil {
