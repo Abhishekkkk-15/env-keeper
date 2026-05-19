@@ -19,8 +19,22 @@
 - [Go](https://go.dev/doc/install) 1.20+
 - [Git](https://git-scm.com/downloads) (optional, required for sync functionality)
 
-### Installation
-Clone the repository and build the executable:
+### Quick One-Click Installation (Recommended)
+
+#### macOS & Linux
+Install instantly via terminal:
+```bash
+curl -fsSL https://raw.githubusercontent.com/Abhishekkkk-15/env-keeper/main/install.sh | sh
+```
+
+#### Windows (PowerShell)
+Install instantly via PowerShell:
+```powershell
+irm https://raw.githubusercontent.com/Abhishekkkk-15/env-keeper/main/install.ps1 | iex
+```
+
+### Manual Installation
+Alternatively, if you prefer building from source:
 ```bash
 go build -o env-keeper
 ```
